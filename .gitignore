@@ -1,0 +1,7 @@
+# Arquivos gerados na compilação
+linguagem
+linguagem.exe
+lex.yy.c
+sintatico.tab.c
+sintatico.tab.h
+*.o

@@ -1,0 +1,92 @@
+%{
+/*
+ * sintatico.y - Analisador sintático (Bison) e programa principal
+ *
+ * Gramática da linguagem. Cada linha é um comando.
+ * Ao reconhecer um comando completo, o parser monta a árvore dele,
+ * executa e libera a memória (interpretação linha a linha).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ast.h"
+
+extern FILE *yyin;
+%}
+
+%union {
+    double num;     /* valor de NUM                     */
+    No    *no;      /* nó da árvore                     */
+}
+
+/* Tokens */
+%token <num>   NUM
+%token PRINT
+%token FIM_LINHA
+
+/* Tipos dos não-terminais */
+%type <no> comando simples exp
+
+/* Precedência (da menor para a maior) */
+%left '+' '-'
+%left '*' '/' '%'
+%precedence NEG        /* menos unário: -x */
+%right '^'             /* potência: 2^3^2 = 2^(3^2) */
+
+%%
+
+programa
+    : %empty
+    | programa linha
+    ;
+
+linha
+    : FIM_LINHA                          { /* linha em branco */ }
+    | comando FIM_LINHA                  { executar($1); liberar($1); }
+    ;
+
+comando
+    : simples                            { $$ = $1; }
+    ;
+
+simples
+    : PRINT exp                          { $$ = novo_print($2); }
+    ;
+
+exp
+    : exp '+' exp                        { $$ = novo_op('+', $1, $3); }
+    | exp '-' exp                        { $$ = novo_op('-', $1, $3); }
+    | exp '*' exp                        { $$ = novo_op('*', $1, $3); }
+    | exp '/' exp                        { $$ = novo_op('/', $1, $3); }
+    | exp '%' exp                        { $$ = novo_op('%', $1, $3); }
+    | exp '^' exp                        { $$ = novo_op('^', $1, $3); }
+    | '-' exp %prec NEG                  { $$ = novo_neg($2); }
+    | '(' exp ')'                        { $$ = $2; }
+    | NUM                                { $$ = novo_num($1); }
+    ;
+
+%%
+
+void yyerror(const char *msg)
+{
+    fprintf(stderr, "Erro de sintaxe: %s\n", msg);
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc > 1) {
+        yyin = fopen(argv[1], "r");
+        if (yyin == NULL) {
+            fprintf(stderr, "Não foi possível abrir o arquivo '%s'\n", argv[1]);
+            return 1;
+        }
+    } else {
+        yyin = stdin;   /* sem arquivo: lê do teclado */
+    }
+
+    yyparse();
+
+    if (yyin != stdin)
+        fclose(yyin);
+    return 0;
+}
