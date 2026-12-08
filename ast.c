@@ -1,11 +1,56 @@
 /*
- * ast.c - Construção da árvore e execução dos comandos
+ * ast.c - Construção da árvore, tabela de símbolos e execução dos comandos
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#ifdef _WIN32
+#include <windows.h>   /* SetConsoleOutputCP */
+#endif
 #include "ast.h"
+
+/* ------------------------------------------------------------------ */
+/* Tabela de símbolos: lista encadeada simples de variáveis            */
+/* ------------------------------------------------------------------ */
+
+typedef struct Simbolo {
+    char *nome;
+    double valor;
+    struct Simbolo *prox;
+} Simbolo;
+
+static Simbolo *tabela = NULL;
+
+static Simbolo *buscar(const char *nome)
+{
+    for (Simbolo *s = tabela; s != NULL; s = s->prox)
+        if (strcmp(s->nome, nome) == 0)
+            return s;
+    return NULL;
+}   
+
+static void definir(const char *nome, double valor)
+{
+    Simbolo *s = buscar(nome);
+    if (s == NULL) {                   /* primeira atribuição: cria a variável */
+        s = malloc(sizeof(Simbolo));
+        s->nome = strdup(nome);
+        s->prox = tabela;
+        tabela = s;
+    }
+    s->valor = valor;
+}
+
+void liberar_tabela(void)
+{
+    while (tabela != NULL) {
+        Simbolo *s = tabela;
+        tabela = tabela->prox;
+        free(s->nome);
+        free(s);
+    }
+}
 
 /* ------------------------------------------------------------------ */
 /* Construção dos nós                                                  */
@@ -23,6 +68,7 @@ static No *novo_no(TipoNo tipo)
 }
 
 No *novo_num(double valor)          { No *n = novo_no(NO_NUM);   n->valor = valor; return n; }
+No *novo_var(char *nome)            { No *n = novo_no(NO_VAR);   n->nome = nome;   return n; }
 No *novo_neg(No *expr)              { No *n = novo_no(NO_NEG);   n->esq = expr;    return n; }
 No *novo_print(No *expr)            { No *n = novo_no(NO_PRINT); n->esq = expr;    return n; }
 
@@ -33,12 +79,20 @@ No *novo_op(int op, No *esq, No *dir)
     return n;
 }
 
+No *novo_atrib(char *nome, No *expr)
+{
+    No *n = novo_no(NO_ATRIB);
+    n->nome = nome; n->esq = expr;
+    return n;
+}
+
 void liberar(No *n)
 {
     if (n == NULL)
         return;
     liberar(n->esq);
     liberar(n->dir);
+    free(n->nome);
     free(n);
 }
 
@@ -64,6 +118,15 @@ static double avaliar(No *n)
     switch (n->tipo) {
     case NO_NUM:
         return n->valor;
+
+        case NO_VAR: {
+        Simbolo *s = buscar(n->nome);
+        if (s == NULL) {
+            erro("variável não definida: ", n->nome);
+            return 0;
+        }
+        return s->valor;
+    }    
 
     case NO_NEG:
         return -avaliar(n->esq);
@@ -116,6 +179,12 @@ static void executar_print(No *expr)
 static void executar_comando(No *c)
 {
     switch (c->tipo) {
+    case NO_ATRIB: {
+        double v = avaliar(c->esq);
+        if (!erro_execucao)
+            definir(c->nome, v);
+        break;
+    }    
     case NO_PRINT:
         executar_print(c->esq);
         break;
@@ -123,10 +192,18 @@ static void executar_comando(No *c)
         break;
     }
 }
-
+    
 void executar(No *c)
 {
     erro_execucao = 0;
     executar_comando(c);
     fflush(stdout);
+}
+
+/* No Windows, faz o terminal mostrar os acentos (UTF-8) corretamente */
+void configurar_console(void)
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
 }

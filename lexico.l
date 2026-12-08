@@ -6,6 +6,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "ast.h"
 #include "sintatico.tab.h"
 %}
@@ -15,6 +16,7 @@
 %option noinput
 
 DIGITO   [0-9]
+LETRA    [A-Za-z_]
 
 %%
 
@@ -30,7 +32,12 @@ DIGITO   [0-9]
                               return NUM;
                             }
 
-"+"|"-"|"*"|"/"|"%"|"^"|"("|")" {
+{LETRA}({LETRA}|{DIGITO})*  {
+                              yylval.texto = strdup(yytext);
+                              return ID;
+                            }
+
+"+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")" {
                               return yytext[0];
                             }
 

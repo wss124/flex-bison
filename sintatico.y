@@ -16,11 +16,13 @@ extern FILE *yyin;
 
 %union {
     double num;     /* valor de NUM                     */
+    char  *texto;   /* nome de ID                       */
     No    *no;      /* nó da árvore                     */
 }
 
 /* Tokens */
 %token <num>   NUM
+%token <texto> ID
 %token PRINT
 %token FIM_LINHA
 
@@ -50,7 +52,8 @@ comando
     ;
 
 simples
-    : PRINT exp                          { $$ = novo_print($2); }
+    : ID '=' exp                         { $$ = novo_atrib($1, $3); }
+    | PRINT exp                          { $$ = novo_print($2); }
     ;
 
 exp
@@ -63,6 +66,7 @@ exp
     | '-' exp %prec NEG                  { $$ = novo_neg($2); }
     | '(' exp ')'                        { $$ = $2; }
     | NUM                                { $$ = novo_num($1); }
+    | ID                                 { $$ = novo_var($1); }
     ;
 
 %%
@@ -74,6 +78,8 @@ void yyerror(const char *msg)
 
 int main(int argc, char *argv[])
 {
+    configurar_console();
+
     if (argc > 1) {
         yyin = fopen(argv[1], "r");
         if (yyin == NULL) {
@@ -88,5 +94,6 @@ int main(int argc, char *argv[])
 
     if (yyin != stdin)
         fclose(yyin);
+    liberar_tabela();    
     return 0;
 }
