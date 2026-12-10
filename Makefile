@@ -2,6 +2,8 @@
 #
 # Uso:
 #   make          compila
+#   make run      executa o exemplo do enunciado
+#   make test     executa todos os exemplos da pasta exemplos/
 #   make clean    apaga os arquivos gerados
 #
 # No Windows com win_flex_bison:
@@ -37,7 +39,18 @@ sintatico.tab.c sintatico.tab.h: sintatico.y
 lex.yy.c: lexico.l sintatico.tab.h
 	$(FLEX) lexico.l
 
+run: $(EXE)
+	$(RUN) exemplos/enunciado.txt
+
+test: $(EXE)
+	$(RUN) exemplos/enunciado.txt
+	$(RUN) exemplos/variaveis_operacoes.txt
+	$(RUN) exemplos/condicionais.txt
+	$(RUN) exemplos/funcoes.txt
+	$(RUN) exemplos/print.txt
+	-$(RUN) exemplos/erros.txt
+
 clean:
 	-$(RM) $(EXE) sintatico.tab.c sintatico.tab.h lex.yy.c
 
-.PHONY: all clean
+.PHONY: all run test clean

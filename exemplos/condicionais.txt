@@ -1,0 +1,35 @@
+# Condicionais com if (sem else)
+nota = 6.5
+
+if nota >= 7
+    print "Aprovado direto"
+
+if nota < 7
+    print "Vai para a final"
+
+# atribuição condicional
+bonus = 0
+if nota >= 6
+    bonus = 0.5
+nota = nota + bonus
+print "Nota com bônus:", nota
+
+# todos os operadores de comparação
+a = 5
+b = 5
+if a == b
+    print "a == b"
+if a != b
+    print "a != b (não deve aparecer)"
+if a <= b
+    print "a <= b"
+if a >= b
+    print "a >= b"
+
+# o comando também pode ficar na mesma linha, e ":" é opcional
+if a > 2: print "a é maior que 2"
+if a + b > 9 print "a + b passou de 9"
+
+# condição com expressão e função
+if sqrt(a * b) == 5
+    print "raiz de 25 é 5"

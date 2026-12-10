@@ -1,0 +1,10 @@
+# Comando print com quantidade indefinida de argumentos
+print "Só texto"
+print 42
+print 1, 2, 3, 4, 5
+print "a =", 9, "b =", 3, "soma =", 9 + 3
+print "Linha com \"aspas\" e\ttab"
+print
+print "(acima, um print vazio imprime uma linha em branco)"
+x = 2
+print "x =", x, "| x ao quadrado =", pow(x, 2), "| raiz de x =", sqrt(x)

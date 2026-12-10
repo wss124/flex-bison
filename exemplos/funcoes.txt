@@ -1,0 +1,15 @@
+# Funções matemáticas sqrt e pow
+print "sqrt(16) =", sqrt(16)
+print "sqrt(2) =", sqrt(2)
+print "pow(2, 10) =", pow(2, 10)
+print "pow(9, 0.5) =", pow(9, 0.5)
+
+# funções dentro de expressões e aninhadas
+cateto1 = 3
+cateto2 = 4
+hipotenusa = sqrt(pow(cateto1, 2) + pow(cateto2, 2))
+print "hipotenusa =", hipotenusa
+
+# a ida e a volta
+r = sqrt(2)
+print "pow(sqrt(2), 2) =", pow(r, 2)

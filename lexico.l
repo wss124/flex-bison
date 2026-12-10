@@ -2,7 +2,9 @@
 /*
  * lexico.l - Analisador léxico (Flex)
  *
- * Reconhece os tokens da linguagem. Cada comando termina no fim da linha.
+ * Reconhece números, identificadores, strings, operadores,
+ * palavras reservadas (if, print, sqrt, pow) e quebras de linha.
+ * Cada comando da linguagem termina no fim da linha.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,6 +51,7 @@ LETRA    [A-Za-z_]
 %%
 
 [ \t\r]+                    { /* espaços, tabs e \r (arquivos do Windows) */ }
+"#".*                       { /* comentário até o fim da linha */ }
 
 \n                          { linha_token = yylineno - 1; return FIM_LINHA; }
 

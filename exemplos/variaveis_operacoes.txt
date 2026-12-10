@@ -1,0 +1,22 @@
+# Variáveis e operações matemáticas
+x = 10
+y = 4
+print "x + y =", x + y
+print "x - y =", x - y
+print "x * y =", x * y
+print "x / y =", x / y
+print "x % y =", x % y
+print "x ^ 2 =", x ^ 2
+
+# precedência: * e / antes de + e -
+print "2 + 3 * 4 =", 2 + 3 * 4
+print "(2 + 3) * 4 =", (2 + 3) * 4
+print "-2 ^ 2 =", -2 ^ 2
+
+# reatribuição usando o próprio valor
+x = x + 1
+print "x depois de x = x + 1:", x
+
+# números decimais
+media = (7.5 + 8.25 + 9) / 3
+print "media =", media
