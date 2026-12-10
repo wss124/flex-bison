@@ -14,6 +14,8 @@ typedef enum {
     NO_VAR,      /* uso de variável: parcial            */
     NO_OP,       /* operação aritmética: + - * / % ^    */
     NO_NEG,      /* menos unário: -x                    */
+    NO_SQRT,     /* função sqrt(x)                      */
+    NO_POW,      /* função pow(x, y)                    */
 
     /* comandos */
     NO_ATRIB,    /* atribuição: x = expr                */
@@ -35,6 +37,8 @@ No *novo_num(double valor);
 No *novo_var(char *nome);
 No *novo_op(int op, No *esq, No *dir);
 No *novo_neg(No *expr);
+No *novo_sqrt(No *expr);
+No *novo_pow(No *base, No *expoente);
 No *novo_atrib(char *nome, No *expr);
 No *novo_print(No *expr);
 

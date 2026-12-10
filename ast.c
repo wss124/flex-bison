@@ -70,12 +70,20 @@ static No *novo_no(TipoNo tipo)
 No *novo_num(double valor)          { No *n = novo_no(NO_NUM);   n->valor = valor; return n; }
 No *novo_var(char *nome)            { No *n = novo_no(NO_VAR);   n->nome = nome;   return n; }
 No *novo_neg(No *expr)              { No *n = novo_no(NO_NEG);   n->esq = expr;    return n; }
+No *novo_sqrt(No *expr)             { No *n = novo_no(NO_SQRT);  n->esq = expr;    return n; }
 No *novo_print(No *expr)            { No *n = novo_no(NO_PRINT); n->esq = expr;    return n; }
 
 No *novo_op(int op, No *esq, No *dir)
 {
     No *n = novo_no(NO_OP);
     n->op = op; n->esq = esq; n->dir = dir;
+    return n;
+}
+
+No *novo_pow(No *base, No *expoente)
+{
+    No *n = novo_no(NO_POW);
+    n->esq = base; n->dir = expoente;
     return n;
 }
 
@@ -148,6 +156,14 @@ static double avaliar(No *n)
             return pow(a, b);
         }
         break;
+        
+    case NO_SQRT:
+        a = avaliar(n->esq);
+        if (a < 0) { erro("sqrt de número negativo", NULL); return 0; }
+        return sqrt(a);
+
+    case NO_POW:
+        return pow(avaliar(n->esq), avaliar(n->dir));    
 
     default:
         break;

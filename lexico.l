@@ -25,6 +25,8 @@ LETRA    [A-Za-z_]
 \n                          { return FIM_LINHA; }
 
 "print"                     { return PRINT; }
+"sqrt"                      { return SQRT; }
+"pow"                       { return POW; }
 
 {DIGITO}+("."{DIGITO}+)?([eE][+-]?{DIGITO}+)? |
 "."{DIGITO}+                {
@@ -37,7 +39,7 @@ LETRA    [A-Za-z_]
                               return ID;
                             }
 
-"+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")" {
+"+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")"|"," {
                               return yytext[0];
                             }
 

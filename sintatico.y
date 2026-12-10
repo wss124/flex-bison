@@ -23,7 +23,7 @@ extern FILE *yyin;
 /* Tokens */
 %token <num>   NUM
 %token <texto> ID
-%token PRINT
+%token PRINT SQRT POW   
 %token FIM_LINHA
 
 /* Tipos dos não-terminais */
@@ -65,6 +65,8 @@ exp
     | exp '^' exp                        { $$ = novo_op('^', $1, $3); }
     | '-' exp %prec NEG                  { $$ = novo_neg($2); }
     | '(' exp ')'                        { $$ = $2; }
+    | SQRT '(' exp ')'                   { $$ = novo_sqrt($3); }
+    | POW '(' exp ',' exp ')'            { $$ = novo_pow($3, $5); }
     | NUM                                { $$ = novo_num($1); }
     | ID                                 { $$ = novo_var($1); }
     ;
