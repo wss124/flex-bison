@@ -142,8 +142,8 @@ static int erro_execucao = 0;
 static void erro(const char *msg, const char *detalhe)
 {
     if (!erro_execucao)   /* mostra só o primeiro erro de cada comando */
-        fprintf(stderr, "Erro de execução: %s%s\n",
-                msg, detalhe ? detalhe : "");
+        fprintf(stderr, "Erro de execução (linha %d): %s%s\n",
+                linha_token, msg, detalhe ? detalhe : "");
     erro_execucao = 1;
 }
 

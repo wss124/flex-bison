@@ -16,6 +16,10 @@
 #include "ast.h"
 
 extern FILE *yyin;
+extern char *yytext;
+extern int erro_lexico;
+
+static int total_erros = 0;
 %}
 
 %union {
@@ -31,6 +35,7 @@ extern FILE *yyin;
 %token <op>    CMP
 %token IF PRINT SQRT POW
 %token FIM_LINHA
+%token INVALIDO
 
 /* Tipos dos não-terminais */
 %type <no> comando simples exp args lista arg
@@ -42,6 +47,10 @@ extern FILE *yyin;
 %precedence NEG        /* menos unário: -x */
 %right '^'             /* potência: 2^3^2 = 2^(3^2) */
 
+/* Libera memória dos valores descartados na recuperação de erros */
+%destructor { free($$); }    <texto>
+%destructor { liberar($$); } <no>
+
 %%
 
 programa
@@ -52,6 +61,7 @@ programa
 linha
     : FIM_LINHA                          { /* linha em branco */ }
     | comando FIM_LINHA                  { executar($1); liberar($1); }
+    | error FIM_LINHA                    { yyerrok; erro_lexico = 0; }
     ;
 
 comando
@@ -113,7 +123,16 @@ exp
 
 void yyerror(const char *msg)
 {
-    fprintf(stderr, "Erro de sintaxe: %s\n", msg);
+    (void) msg;
+    total_erros++;
+    if (erro_lexico)          /* o léxico já mostrou a mensagem */
+        return;
+    if (yytext == NULL || yytext[0] == '\0' || yytext[0] == '\n')
+        fprintf(stderr, "Erro de sintaxe (linha %d): comando incompleto no fim da linha\n",
+                linha_token);
+    else
+        fprintf(stderr, "Erro de sintaxe (linha %d): perto de '%s'\n",
+                linha_token, yytext);
 }
 
 int main(int argc, char *argv[])
@@ -135,5 +154,5 @@ int main(int argc, char *argv[])
     if (yyin != stdin)
         fclose(yyin);
     liberar_tabela();
-    return 0;
+    return total_erros > 0 ? 1 : 0;
 }

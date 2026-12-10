@@ -1,20 +1,9 @@
-a = 9
-b = 3
-c = 7
-
-parcial = a + b
-
-if parcial > c
-    print aprovado
-
-total = 3
-
-if parcial > 5
-    total = total + 1
-
-r = sqrt(2)
-
-print "Raiz de 2 =", r
-
-print pow(r, 2)
-print "total =", total
+print "início"
+print y + 1
+x = 10 / 0
+z = sqrt(-4)
+x = 3 +
+print "texto sem fechar
+w = 5 $ 2
+x = 2 3
+print "fim: o programa continuou depois dos erros"

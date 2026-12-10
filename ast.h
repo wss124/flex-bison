@@ -65,5 +65,6 @@ void liberar_tabela(void);
 /* Funções do Flex/Bison usadas em mais de um arquivo */
 int yylex(void);
 void yyerror(const char *msg);
+extern int linha_token;   /* linha do último token lido (definida no lexico.l) */
 
 #endif
