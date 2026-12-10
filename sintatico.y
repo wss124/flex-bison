@@ -16,18 +16,18 @@ extern FILE *yyin;
 
 %union {
     double num;     /* valor de NUM                     */
-    char  *texto;   /* nome de ID                       */
+    char  *texto;   /* nome de ID ou conteúdo de STRING */
     No    *no;      /* nó da árvore                     */
 }
 
 /* Tokens */
 %token <num>   NUM
-%token <texto> ID
+%token <texto> ID STRING
 %token PRINT SQRT POW   
 %token FIM_LINHA
 
 /* Tipos dos não-terminais */
-%type <no> comando simples exp
+%type <no> comando simples exp args lista arg
 
 /* Precedência (da menor para a maior) */
 %left '+' '-'
@@ -53,7 +53,23 @@ comando
 
 simples
     : ID '=' exp                         { $$ = novo_atrib($1, $3); }
-    | PRINT exp                          { $$ = novo_print($2); }
+        | PRINT args                         { $$ = novo_print($2); }
+    ;
+
+/* Lista de argumentos do print: zero ou mais, separados por vírgula */
+args
+    : %empty                             { $$ = NULL; }
+    | lista                              { $$ = $1; }
+    ;
+
+lista
+    : arg                                { $$ = $1; }
+    | lista ',' arg                      { $$ = anexar_arg($1, $3); }
+    ;
+
+arg
+    : STRING                             { $$ = novo_texto($1); }
+    | exp                                { $$ = $1; }
     ;
 
 exp

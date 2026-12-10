@@ -9,6 +9,28 @@
 #include <string.h>
 #include "ast.h"
 #include "sintatico.tab.h"
+
+/* Copia o conteúdo de uma string sem as aspas, tratando \n \t \" \\ */
+static char *copiar_string(const char *texto, int tam)
+{
+    char *s = malloc(tam + 1);
+    int j = 0;
+    for (int i = 1; i < tam - 1; i++) {          /* ignora as aspas */
+        if (texto[i] == '\\' && i + 1 < tam - 1) {
+            i++;
+            switch (texto[i]) {
+            case 'n':  s[j++] = '\n'; break;
+            case 't':  s[j++] = '\t'; break;
+            default:   s[j++] = texto[i]; break; /* \" e \\ */
+            }
+        } else {
+            s[j++] = texto[i];
+        }
+    }
+    s[j] = '\0';
+    return s;
+}
+
 %}
 
 %option noyywrap
@@ -38,6 +60,11 @@ LETRA    [A-Za-z_]
                               yylval.texto = strdup(yytext);
                               return ID;
                             }
+                            
+\"(\\.|[^\\"\n])*\"         {
+                              yylval.texto = copiar_string(yytext, yyleng);
+                              return STRING;
+                            }                            
 
 "+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")"|"," {
                               return yytext[0];

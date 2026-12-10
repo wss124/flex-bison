@@ -1,5 +1,6 @@
 r = sqrt(2)
-print r
-print pow(r, 2)
-print sqrt(pow(3, 2) + pow(4, 2))
-print sqrt(-4)
+print "Raiz de 2 =", r
+print 1, 2, 3
+print "a\tb \"c\""
+print
+print aprovado

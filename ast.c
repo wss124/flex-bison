@@ -69,9 +69,10 @@ static No *novo_no(TipoNo tipo)
 
 No *novo_num(double valor)          { No *n = novo_no(NO_NUM);   n->valor = valor; return n; }
 No *novo_var(char *nome)            { No *n = novo_no(NO_VAR);   n->nome = nome;   return n; }
+No *novo_texto(char *texto)         { No *n = novo_no(NO_TEXTO); n->nome = texto;  return n; }
 No *novo_neg(No *expr)              { No *n = novo_no(NO_NEG);   n->esq = expr;    return n; }
 No *novo_sqrt(No *expr)             { No *n = novo_no(NO_SQRT);  n->esq = expr;    return n; }
-No *novo_print(No *expr)            { No *n = novo_no(NO_PRINT); n->esq = expr;    return n; }
+No *novo_print(No *args)            { No *n = novo_no(NO_PRINT); n->esq = args;    return n; }
 
 No *novo_op(int op, No *esq, No *dir)
 {
@@ -94,12 +95,25 @@ No *novo_atrib(char *nome, No *expr)
     return n;
 }
 
+/* Coloca "arg" no fim da lista de argumentos do print */
+No *anexar_arg(No *lista, No *arg)
+{
+    if (lista == NULL)
+        return arg;
+    No *p = lista;
+    while (p->prox != NULL)
+        p = p->prox;
+    p->prox = arg;
+    return lista;
+}
+
 void liberar(No *n)
 {
     if (n == NULL)
         return;
     liberar(n->esq);
     liberar(n->dir);
+    liberar(n->prox);
     free(n->nome);
     free(n);
 }
@@ -156,7 +170,7 @@ static double avaliar(No *n)
             return pow(a, b);
         }
         break;
-        
+
     case NO_SQRT:
         a = avaliar(n->esq);
         if (a < 0) { erro("sqrt de número negativo", NULL); return 0; }
@@ -183,13 +197,42 @@ static void imprimir_numero(double v)
     printf("%.10g", v);          /* 9 -> "9", sqrt(2) -> "1.414213562" */
 }
 
-static void executar_print(No *expr)
+static void executar_print(No *args)
 {
-    double v = avaliar(expr);
+        /* 1ª passada: avalia tudo antes de imprimir, para não deixar
+       uma linha pela metade quando algum argumento dá erro */
+    int qtd = 0;
+    for (No *a = args; a != NULL; a = a->prox)
+        qtd++;
+
+    double *valores = calloc(qtd > 0 ? qtd : 1, sizeof(double));
+    int i = 0;
+    for (No *a = args; a != NULL; a = a->prox, i++) {
+        if (a->tipo == NO_TEXTO)
+            continue;
+        /* Palavra solta que não é variável (ex.: print aprovado) é
+           impressa como texto, como no exemplo do enunciado */
+        if (a->tipo == NO_VAR && buscar(a->nome) == NULL)
+            continue;
+        valores[i] = avaliar(a);
+    }
+
+    /* 2ª passada: imprime os argumentos separados por espaço */
     if (!erro_execucao) {
-        imprimir_numero(v);
+            i = 0;
+        for (No *a = args; a != NULL; a = a->prox, i++) {
+            if (i > 0)
+                putchar(' ');
+            if (a->tipo == NO_TEXTO)
+                fputs(a->nome, stdout);
+            else if (a->tipo == NO_VAR && buscar(a->nome) == NULL)
+                fputs(a->nome, stdout);
+            else
+                imprimir_numero(valores[i]);
+        }
         putchar('\n');
     }
+    free(valores);
 }
 
 static void executar_comando(No *c)
