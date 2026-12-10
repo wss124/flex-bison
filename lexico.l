@@ -30,7 +30,6 @@ static char *copiar_string(const char *texto, int tam)
     s[j] = '\0';
     return s;
 }
-
 %}
 
 %option noyywrap
@@ -46,6 +45,7 @@ LETRA    [A-Za-z_]
 
 \n                          { return FIM_LINHA; }
 
+"if"                        { return IF; }
 "print"                     { return PRINT; }
 "sqrt"                      { return SQRT; }
 "pow"                       { return POW; }
@@ -60,13 +60,20 @@ LETRA    [A-Za-z_]
                               yylval.texto = strdup(yytext);
                               return ID;
                             }
-                            
+
 \"(\\.|[^\\"\n])*\"         {
                               yylval.texto = copiar_string(yytext, yyleng);
                               return STRING;
-                            }                            
+                            }
 
-"+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")"|"," {
+">="                        { yylval.op = CMP_MAIOR_IG; return CMP; }
+"<="                        { yylval.op = CMP_MENOR_IG; return CMP; }
+"=="                        { yylval.op = CMP_IGUAL;    return CMP; }
+"!="                        { yylval.op = CMP_DIF;      return CMP; }
+">"                         { yylval.op = CMP_MAIOR;    return CMP; }
+"<"                         { yylval.op = CMP_MENOR;    return CMP; }
+
+"+"|"-"|"*"|"/"|"%"|"^"|"="|"("|")"|","|":" {
                               return yytext[0];
                             }
 

@@ -2,7 +2,11 @@
 /*
  * sintatico.y - Analisador sintático (Bison) e programa principal
  *
- * Gramática da linguagem. Cada linha é um comando.
+ * Gramática da linguagem. Cada linha é um comando:
+ *   - atribuição:  x = expressão
+ *   - impressão:   print arg1, arg2, ...   (textos, variáveis, expressões)
+ *   - condicional: if condição  comando   (o comando pode vir na linha de baixo)
+ *
  * Ao reconhecer um comando completo, o parser monta a árvore dele,
  * executa e libera a memória (interpretação linha a linha).
  */
@@ -17,19 +21,22 @@ extern FILE *yyin;
 %union {
     double num;     /* valor de NUM                     */
     char  *texto;   /* nome de ID ou conteúdo de STRING */
+    int    op;      /* código da comparação (CMP)       */
     No    *no;      /* nó da árvore                     */
 }
 
 /* Tokens */
 %token <num>   NUM
 %token <texto> ID STRING
-%token PRINT SQRT POW   
+%token <op>    CMP
+%token IF PRINT SQRT POW
 %token FIM_LINHA
 
 /* Tipos dos não-terminais */
 %type <no> comando simples exp args lista arg
 
 /* Precedência (da menor para a maior) */
+%nonassoc CMP
 %left '+' '-'
 %left '*' '/' '%'
 %precedence NEG        /* menos unário: -x */
@@ -49,11 +56,25 @@ linha
 
 comando
     : simples                            { $$ = $1; }
+    | IF exp dois_pontos quebras simples { $$ = novo_if($2, $5); }
     ;
 
+/* "if x > 3:" também é aceito (os dois-pontos são opcionais) */
+dois_pontos
+    : %empty
+    | ':'
+    ;
+
+/* permite que o comando do if fique na(s) linha(s) seguinte(s) */
+quebras
+    : %empty
+    | quebras FIM_LINHA
+    ;
+
+/* Únicos comandos permitidos dentro do if: atribuição e print */
 simples
     : ID '=' exp                         { $$ = novo_atrib($1, $3); }
-        | PRINT args                         { $$ = novo_print($2); }
+    | PRINT args                         { $$ = novo_print($2); }
     ;
 
 /* Lista de argumentos do print: zero ou mais, separados por vírgula */
@@ -73,7 +94,8 @@ arg
     ;
 
 exp
-    : exp '+' exp                        { $$ = novo_op('+', $1, $3); }
+    : exp CMP exp                        { $$ = novo_cmp($2, $1, $3); }
+    | exp '+' exp                        { $$ = novo_op('+', $1, $3); }
     | exp '-' exp                        { $$ = novo_op('-', $1, $3); }
     | exp '*' exp                        { $$ = novo_op('*', $1, $3); }
     | exp '/' exp                        { $$ = novo_op('/', $1, $3); }
@@ -112,6 +134,6 @@ int main(int argc, char *argv[])
 
     if (yyin != stdin)
         fclose(yyin);
-    liberar_tabela();    
+    liberar_tabela();
     return 0;
 }

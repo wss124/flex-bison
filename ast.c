@@ -28,7 +28,7 @@ static Simbolo *buscar(const char *nome)
         if (strcmp(s->nome, nome) == 0)
             return s;
     return NULL;
-}   
+}
 
 static void definir(const char *nome, double valor)
 {
@@ -81,6 +81,13 @@ No *novo_op(int op, No *esq, No *dir)
     return n;
 }
 
+No *novo_cmp(int op, No *esq, No *dir)
+{
+    No *n = novo_no(NO_CMP);
+    n->op = op; n->esq = esq; n->dir = dir;
+    return n;
+}
+
 No *novo_pow(No *base, No *expoente)
 {
     No *n = novo_no(NO_POW);
@@ -92,6 +99,13 @@ No *novo_atrib(char *nome, No *expr)
 {
     No *n = novo_no(NO_ATRIB);
     n->nome = nome; n->esq = expr;
+    return n;
+}
+
+No *novo_if(No *cond, No *comando)
+{
+    No *n = novo_no(NO_IF);
+    n->esq = cond; n->dir = comando;
     return n;
 }
 
@@ -141,14 +155,14 @@ static double avaliar(No *n)
     case NO_NUM:
         return n->valor;
 
-        case NO_VAR: {
+    case NO_VAR: {
         Simbolo *s = buscar(n->nome);
         if (s == NULL) {
             erro("variável não definida: ", n->nome);
             return 0;
         }
         return s->valor;
-    }    
+    }
 
     case NO_NEG:
         return -avaliar(n->esq);
@@ -171,13 +185,26 @@ static double avaliar(No *n)
         }
         break;
 
+    case NO_CMP:
+        a = avaliar(n->esq);
+        b = avaliar(n->dir);
+        switch (n->op) {
+        case CMP_MAIOR:    return a >  b;
+        case CMP_MENOR:    return a <  b;
+        case CMP_MAIOR_IG: return a >= b;
+        case CMP_MENOR_IG: return a <= b;
+        case CMP_IGUAL:    return a == b;
+        case CMP_DIF:      return a != b;
+        }
+        break;
+
     case NO_SQRT:
         a = avaliar(n->esq);
         if (a < 0) { erro("sqrt de número negativo", NULL); return 0; }
         return sqrt(a);
 
     case NO_POW:
-        return pow(avaliar(n->esq), avaliar(n->dir));    
+        return pow(avaliar(n->esq), avaliar(n->dir));
 
     default:
         break;
@@ -199,7 +226,7 @@ static void imprimir_numero(double v)
 
 static void executar_print(No *args)
 {
-        /* 1ª passada: avalia tudo antes de imprimir, para não deixar
+    /* 1ª passada: avalia tudo antes de imprimir, para não deixar
        uma linha pela metade quando algum argumento dá erro */
     int qtd = 0;
     for (No *a = args; a != NULL; a = a->prox)
@@ -219,7 +246,7 @@ static void executar_print(No *args)
 
     /* 2ª passada: imprime os argumentos separados por espaço */
     if (!erro_execucao) {
-            i = 0;
+        i = 0;
         for (No *a = args; a != NULL; a = a->prox, i++) {
             if (i > 0)
                 putchar(' ');
@@ -243,15 +270,20 @@ static void executar_comando(No *c)
         if (!erro_execucao)
             definir(c->nome, v);
         break;
-    }    
+    }
     case NO_PRINT:
         executar_print(c->esq);
+        break;
+    case NO_IF:
+        /* só executa o comando se a condição for verdadeira (diferente de 0) */
+        if (avaliar(c->esq) != 0 && !erro_execucao)
+            executar_comando(c->dir);
         break;
     default:
         break;
     }
 }
-    
+
 void executar(No *c)
 {
     erro_execucao = 0;
